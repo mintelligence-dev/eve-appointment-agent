@@ -1,6 +1,6 @@
 # Shop data (Google Sheet)
 
-[← Back to README](../README.md#english) · [ภาษาไทย](google-sheet.th.md)
+[← Back to README](../README.md) · [ภาษาไทย](google-sheet.th.md)
 
 The shop name, services, opening hours, closed days and shop-specific rules are set in a Google Sheet, with no code changes or redeploys. The agent reads it with the same Service Account as Google Calendar.
 

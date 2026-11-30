@@ -1,6 +1,6 @@
 # LINE setup
 
-[← Back to README](../README.md#english) · [ภาษาไทย](line.th.md)
+[← Back to README](../README.md) · [ภาษาไทย](line.th.md)
 
 ### 1. LINE Official Account Manager (manager.line.biz)
 

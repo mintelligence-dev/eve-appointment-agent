@@ -1,6 +1,6 @@
 # ตั้งค่า Google Calendar
 
-[← กลับ README](../README.md#ภาษาไทย) · [English](google-calendar.md)
+[← กลับ README](../README.th.md) · [English](google-calendar.md)
 
 
 agent ใช้ Google Calendar 1 ปฏิทินเป็นตารางคิวของคลินิก tool `get_available_slots` อ่าน event เพื่อหาเวลาว่าง และ `book_appointment` สร้าง event เมื่อลูกค้ากดยืนยัน เชื่อมต่อด้วย **Service Account** (บัญชีสำหรับระบบ ไม่ต้อง login Google ของใคร)

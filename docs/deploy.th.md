@@ -1,9 +1,9 @@
 # Deploy ขึ้น Vercel
 
-[← กลับ README](../README.md#ภาษาไทย) · [English](deploy.md)
+[← กลับ README](../README.th.md) · [English](deploy.md)
 
 
-**วิธีที่ 1: ปุ่ม Deploy** กดปุ่ม Deploy with Vercel ใน [README](../README.md) → เลือก scope → กรอก secret (LINE, Google, `CONFIG_SHEET_ID`, `AI_PROVIDER` และ `AI_API_KEY`) ช่อง `CONFIG_SHEET_ID` กรอก `demo` ไว้ให้ (ใช้คลินิกสมมติ) ถ้าจะใช้ข้อมูลร้านเอง ให้สร้าง Sheet จาก template ก่อนแล้วใส่ ID แทน ดู[ตั้งค่าข้อมูลร้าน](google-sheet.th.md) → Deploy (Vercel จะ clone repo ไปเป็น repo ใหม่ในบัญชีของคุณ และ deploy ใหม่ทุกครั้งที่ push)
+**วิธีที่ 1: ปุ่ม Deploy** กดปุ่ม Deploy with Vercel ใน [README](../README.th.md) → เลือก scope → กรอก secret (LINE, Google, `CONFIG_SHEET_ID`, `AI_PROVIDER` และ `AI_API_KEY`) ช่อง `CONFIG_SHEET_ID` กรอก `demo` ไว้ให้ (ใช้คลินิกสมมติ) ถ้าจะใช้ข้อมูลร้านเอง ให้สร้าง Sheet จาก template ก่อนแล้วใส่ ID แทน ดู[ตั้งค่าข้อมูลร้าน](google-sheet.th.md) → Deploy (Vercel จะ clone repo ไปเป็น repo ใหม่ในบัญชีของคุณ และ deploy ใหม่ทุกครั้งที่ push)
 
 **วิธีที่ 2: CLI จากเครื่องนี้**
 

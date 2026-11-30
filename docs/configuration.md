@@ -1,6 +1,6 @@
 # Environment variables and model selection
 
-[← Back to README](../README.md#english) · [ภาษาไทย](configuration.th.md)
+[← Back to README](../README.md) · [ภาษาไทย](configuration.th.md)
 
 Every value is a secret. **Never commit them.** For local runs, put them in `.env.local` (already ignored by git). For deployments, add them in Vercel → Project → **Settings → Environment Variables** (the Deploy button asks for LINE, Google, `CONFIG_SHEET_ID`, `AI_PROVIDER` and `AI_API_KEY` when it creates the project).
 

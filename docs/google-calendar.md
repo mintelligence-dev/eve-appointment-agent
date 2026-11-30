@@ -1,6 +1,6 @@
 # Google Calendar setup
 
-[← Back to README](../README.md#english) · [ภาษาไทย](google-calendar.th.md)
+[← Back to README](../README.md) · [ภาษาไทย](google-calendar.th.md)
 
 The agent uses one Google Calendar as the shop's booking schedule. The `get_available_slots` tool reads events to find free time, and `book_appointment` creates an event when the customer confirms. It connects with a **Service Account** (an account for the system, so nobody's Google login is needed).
 
