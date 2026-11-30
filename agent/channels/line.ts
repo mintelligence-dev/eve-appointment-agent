@@ -96,9 +96,15 @@ export const { bot, channel, send } = chatSdkChannel({
     // eve has no default handler for call.settled, so this replaces nothing. The tool name lives on
     // the call's call.requested fact, which the session view already holds.
     "call.settled"(event, ctx) {
-      const { callId, outcome, output } = event.data;
+      const { callId, outcome, output, outputRef } = event.data;
       if (outcome !== "completed") return;
-      const card = cardFromToolResult({ toolName: call(ctx.view, callId)?.name, output });
+      const toolName = call(ctx.view, callId)?.name;
+      if (output === undefined && outputRef) {
+        // eve stores large outputs by reference, not inline, so no card can be built from them.
+        console.warn(`[line] ${toolName} output is too large to show as a card (${outputRef.size} bytes)`);
+        return;
+      }
+      const card = cardFromToolResult({ toolName, output });
       if (card) ctx.channel.state.pendingCard = card;
     },
 
