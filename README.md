@@ -80,6 +80,7 @@ npm run dev                      # dev server ที่ http://127.0.0.1:2000
 | `npm install` | ติดตั้ง dependency |
 | `npm run dev` | dev server + TUI ที่ `http://127.0.0.1:2000` |
 | `npm run typecheck` | ตรวจ type ด้วย `tsc` |
+| `npm test` | รัน unit test (คำนวณเวลาว่าง ไม่ต้องมี key) |
 | `npm run build` | build ด้วย eve |
 | `npx eve deploy --non-interactive --yes` | deploy ขึ้น Vercel ดู [docs/deploy.th.md](docs/deploy.th.md) |
 
@@ -159,6 +160,7 @@ Every value is a secret. **Never commit them.** Where to find each value and how
 | `npm install` | Install dependencies |
 | `npm run dev` | Dev server + TUI at `http://127.0.0.1:2000` |
 | `npm run typecheck` | Type-check with `tsc` |
+| `npm test` | Run the unit tests (free-slot maths, no keys needed) |
 | `npm run build` | Build with eve |
 | `npx eve deploy --non-interactive --yes` | Deploy to Vercel · see [docs/deploy.md](docs/deploy.md) |
 
@@ -199,6 +201,7 @@ agent/
     ├── booking.ts                # booking checks shared by review and book
     └── *-flex.ts                 # LINE cards: pick a person / pick a time / booking summary
 docs/                             # setup guides (English *.md · Thai *.th.md)
+test/                             # unit tests that need no network (npm test)
 templates/
 └── business-config-template.xlsx # shop-data template to upload as a Google Sheet
 ```
@@ -213,3 +216,18 @@ templates/
 - [eve Chat SDK channel](https://eve.dev/docs/channels/chat-sdk)
 - [LINE Messaging API](https://developers.line.biz/en/docs/messaging-api/)
 - [chat-adapter-line](https://github.com/PunGrumpy/chat-adapter-line)
+
+---
+
+## Contributing
+
+Issues and pull requests are welcome, in English or Thai. Run `npm run typecheck`, `npm test` and `npm run build` before opening a pull request, and open an issue first for larger changes. Never commit keys or `.env.local`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules, the [Code of Conduct](CODE_OF_CONDUCT.md), and [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+
+## Contributors
+
+- [Piito12](https://github.com/Piito12) (Sitthipong Wongpratum): author of the original appointment agent
+- The M Intelligence team
+
+## License
+
+[MIT](LICENSE) © 2026 M Intelligence
