@@ -1,6 +1,6 @@
 # ตั้งค่าข้อมูลร้าน (Google Sheet)
 
-[← กลับ README](../README.md#ภาษาไทย) · [English](google-sheet.md)
+[← กลับ README](../README.th.md) · [English](google-sheet.md)
 
 
 ชื่อร้าน บริการ เวลาทำการ วันปิด และกฎเฉพาะของร้าน ตั้งค่าได้ใน Google Sheet โดยไม่ต้องแก้โค้ดหรือ deploy ใหม่ agent อ่านด้วย Service Account ตัวเดียวกับ Google Calendar

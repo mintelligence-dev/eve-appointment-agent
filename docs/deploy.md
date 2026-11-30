@@ -1,6 +1,6 @@
 # Deploy to Vercel
 
-[← Back to README](../README.md#english) · [ภาษาไทย](deploy.th.md)
+[← Back to README](../README.md) · [ภาษาไทย](deploy.th.md)
 
 **Option 1: Deploy button.** Click Deploy with Vercel in the [README](../README.md) → choose a scope → enter the secrets (LINE, Google, `CONFIG_SHEET_ID`, `AI_PROVIDER` and `AI_API_KEY`). `CONFIG_SHEET_ID` is pre-filled with `demo` (the made-up clinic); to use your own shop data, create the Sheet from the template first and enter its ID (see [Shop data](google-sheet.md)) → Deploy (Vercel clones the repo into a new repo in your account and redeploys on every push).
 
