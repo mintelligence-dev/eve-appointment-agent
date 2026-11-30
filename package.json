@@ -1,6 +1,7 @@
 {
   "name": "clinic-appointment",
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "imports": {
     "#*": "./agent/*",
@@ -12,6 +13,7 @@
     "dev": "eve dev",
     "eval": "eve eval",
     "start": "eve start",
+    "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -30,6 +32,7 @@
     "microsandbox": "^0.5.5",
     "typescript": "7.0.2"
   },
+  "license": "MIT",
   "engines": {
     "node": "24.x"
   }
