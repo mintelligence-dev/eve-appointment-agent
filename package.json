@@ -27,7 +27,7 @@
     "zod": "4.5.4"
   },
   "devDependencies": {
-    "@types/node": "24.x",
+    "@types/node": "26.x",
     "just-bash": "^3.6.1",
     "microsandbox": "^0.5.5",
     "typescript": "7.0.2"
