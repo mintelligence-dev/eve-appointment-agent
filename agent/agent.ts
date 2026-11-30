@@ -58,5 +58,5 @@ function selectModel() {
 const gatewayId = modelId ?? "openai/gpt-5.6-luna";
 
 export default provider === "gateway"
-  ? defineAgent({ model: defineDynamic({ events: { "session.started": () => gatewayId } }) })
+  ? defineAgent({ model: defineDynamic(() => gatewayId) })
   : defineAgent({ model: selectModel() });
