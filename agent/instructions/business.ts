@@ -62,20 +62,21 @@ function render(c: BusinessConfig, cal: DayCalendar): string {
   return lines.join("\n");
 }
 
-export default defineDynamic({
-  events: {
-    "turn.started": async () => {
-      try {
-        const config = await getConfig();
-        return defineInstructions({ content: render(config, await getDayCalendar(config)) });
-      } catch {
-        // throw ใน resolver จะทำให้ทั้ง turn ล้ม จึงบอกโมเดลแทน (error ถูก log ใน config.ts แล้ว)
-        return defineInstructions({
-          content:
-            "# ข้อมูลร้าน\n\nตอนนี้โหลดข้อมูลร้านไม่สำเร็จ ให้แจ้งลูกค้าสุภาพๆ ว่าระบบนัดหมายขัดข้องชั่วคราว " +
-            "ให้ลองใหม่ภายหลังหรือติดต่อร้านโดยตรง ห้ามเดาบริการหรือเวลาทำการเอง",
-        });
-      }
-    },
-  },
+const CONFIG_UNAVAILABLE =
+  "# ข้อมูลร้าน\n\nตอนนี้โหลดข้อมูลร้านไม่สำเร็จ ให้แจ้งลูกค้าสุภาพๆ ว่าระบบนัดหมายขัดข้องชั่วคราว " +
+  "ให้ลองใหม่ภายหลังหรือติดต่อร้านโดยตรง ห้ามเดาบริการหรือเวลาทำการเอง";
+
+// eve runs a dynamic function before every model call, so the memo keyed on the turn keeps
+// the shop data fixed for the whole turn (one config read per turn, as before).
+export default defineDynamic(async (ctx) => {
+  const content = await ctx.memo(["business", ctx.turn?.id ?? null], async () => {
+    try {
+      const config = await getConfig();
+      return render(config, await getDayCalendar(config));
+    } catch {
+      // Throwing here would fail the whole turn, so tell the model instead (config.ts already logged the error).
+      return CONFIG_UNAVAILABLE;
+    }
+  });
+  return defineInstructions({ content });
 });

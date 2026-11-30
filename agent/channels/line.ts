@@ -1,7 +1,9 @@
 import { createMemoryState } from "@chat-adapter/state-memory";
 import { createLineAdapter, linePostable, type LinePostableFlex } from "chat-adapter-line";
-import type { Session } from "eve/channels";
 import { chatSdkChannel } from "eve/channels/chat-sdk";
+import { call } from "eve/events";
+import { sessions } from "eve/server";
+import { SessionNotActiveError } from "eve/sessions";
 
 import type { BookingDetails } from "../lib/booking";
 import {
@@ -91,26 +93,37 @@ export const { bot, channel, send } = chatSdkChannel({
   streaming: false,
   events: {
     // จำผลของ tool ล่าสุดที่ต้องแสดงเป็นการ์ด ไว้ใน state ของแชทนี้ แล้วใช้ตอน agent ตอบ
-    // (handler ที่เขียนเองจะแทนที่ default ของ event นั้น: action.result ไม่มี default ให้ทับ)
-    "action.result"(event, ch) {
-      const card = cardFromToolResult(event.result as { toolName?: string; output?: unknown });
-      if (card) ch.state.pendingCard = card;
+    // eve has no default handler for call.settled, so this replaces nothing. The tool name lives on
+    // the call's call.requested fact, which the session view already holds.
+    "call.settled"(event, ctx) {
+      const { callId, outcome, output, outputRef } = event.data;
+      if (outcome !== "completed") return;
+      const toolName = call(ctx.view, callId)?.name;
+      if (output === undefined && outputRef) {
+        // eve stores large outputs by reference, not inline, so no card can be built from them.
+        console.warn(`[line] ${toolName} output is too large to show as a card (${outputRef.size} bytes)`);
+        return;
+      }
+      const card = cardFromToolResult({ toolName, output });
+      if (card) ctx.channel.state.pendingCard = card;
     },
 
     // แทนที่ default: ส่งคำตอบเป็น Flex ถ้ามีการ์ดค้างไว้ ไม่งั้นส่งข้อความธรรมดา
-    async "message.completed"(event, ch) {
-      // ข้อความระหว่างเรียก tool (เช่น "ขอเช็คตารางก่อนนะคะ") ไม่ส่ง
-      // เพื่อเก็บ reply token ไว้ใช้กับคำตอบสุดท้าย (ส่งด้วย Reply API ฟรี ไม่ต้องใช้ Push)
-      if (event.finishReason === "tool-calls" || !event.message || !ch.thread) return;
+    async "content.completed"(event, ctx) {
+      const { kind, phase, value } = event.data;
+      const ch = ctx.channel;
+      // Narration is text written before a tool call (e.g. "let me check the schedule"). Skip it to keep
+      // the reply token for the final answer (sent free with the Reply API instead of Push).
+      if (kind !== "text" || phase === "narration" || typeof value !== "string" || !value || !ch.thread) return;
 
       const card = ch.state.pendingCard as PendingCard | null | undefined;
       ch.state.pendingCard = null;
-      const flex = card ? buildCard(event.message, card) : null;
+      const flex = card ? buildCard(value, card) : null;
       if (flex) {
         await ch.thread.post(linePostable({ flex: flex as LinePostableFlex["flex"] }));
         return;
       }
-      await ch.thread.post({ markdown: event.message });
+      await ch.thread.post({ markdown: value });
     },
   },
 });
@@ -119,28 +132,42 @@ export const { bot, channel, send } = chatSdkChannel({
 // ข้อความนี้ไม่ถูกส่งให้โมเดล จึงไม่เสียค่าโมเดลและ agent ไม่ตอบเอง
 const CLEAR_COMMANDS = new Set(["เริ่มใหม่", "ล้างแชท", "/clear"]);
 
-// session ล่าสุดของแต่ละแชท (thread.id → session ของ eve) ได้มาจาก send()
+// session ล่าสุดของแต่ละแชท (thread.id → session id ของ eve) ได้มาจาก send()
 // เพราะ chatSdkChannel ไม่มีคำสั่งล้าง session ให้โดยตรง
 // เก็บใน memory: ถ้า restart dev server แล้วพิมพ์คำสั่งล้างก่อนข้อความอื่น จะยังไม่รู้จัก session
-const sessions = new Map<string, Session>();
+const sessionIds = new Map<string, string>();
+
+/** Hands a message to eve and remembers the session that holds this chat. */
+async function sendToAgent(text: string, thread: Parameters<typeof send>[1]["thread"], threadId: string) {
+  const delivery = await send(text, { thread });
+  sessionIds.set(threadId, delivery.sessionId);
+}
 
 // แชท 1:1 กับ LINE OA: handler นี้ทำงานกับทุกข้อความใน DM
 // ก่อน onSubscribedMessage/onNewMention จึงไม่ต้อง subscribe thread
 // ข้อความจาก userId เดิมจะวนกลับเข้า eve session เดิม (thread = continuation address)
 bot.onDirectMessage(async (thread, message) => {
   if (CLEAR_COMMANDS.has(message.text.trim())) {
-    const session = sessions.get(thread.id);
-    if (!session) {
+    const sessionId = sessionIds.get(thread.id);
+    if (!sessionId) {
       await thread.post("ยังล้างประวัติไม่ได้ค่ะ ลองพิมพ์ข้อความอื่นก่อน 1 ครั้ง แล้วพิมพ์ \"เริ่มใหม่\" อีกครั้งนะคะ");
       return;
     }
-    const result = await session.clear();
-    console.info("[line] cleared session", session.id, result);
+    // eve 1.x has no clear on a Chat SDK thread. Ending the session releases the thread, so the
+    // next message starts a fresh session with no history.
+    try {
+      await sessions.end(sessionId, { reason: "customer cleared the chat" });
+      console.info("[line] ended session", sessionId);
+    } catch (err) {
+      // Already ended (e.g. idle timeout): the next message starts a fresh session anyway.
+      if (!(err instanceof SessionNotActiveError)) throw err;
+    }
+    sessionIds.delete(thread.id);
     await thread.post("ล้างประวัติการสนทนาแล้วค่ะ เริ่มคุยใหม่ได้เลยนะคะ");
     return;
   }
 
-  sessions.set(thread.id, await send(message.text, { thread }));
+  await sendToAgent(message.text, thread, thread.id);
 });
 
 /**
@@ -172,7 +199,7 @@ bot.onAction(SELECT_STAFF_ACTION, async (event) => {
   const who = choice.staffId === ANY_STAFF ? " ใครก็ได้ที่ว่าง" : `กับ${names.staff}`;
   const text = `ขอ${names.service}${who}${staffTag(choice.staffId)}`;
   const thread = event.thread as Parameters<typeof send>[1]["thread"];
-  sessions.set(event.thread.id, await send(text, { thread }));
+  await sendToAgent(text, thread, event.thread.id);
 });
 
 // ลูกค้ากดปุ่มเวลาใน Flex: ส่งเวลาที่เลือกเข้า agent เหมือนลูกค้าพิมพ์บอกเอง
@@ -186,7 +213,7 @@ bot.onAction(SELECT_SLOT_ACTION, async (event) => {
     `${formatThaiDate(slot.date, thaiWeekdayOf(slot.date))} (${slot.date}) เวลา ${slot.time} น.${staffTag(slot.staffId)}`;
   // ActionEvent.thread มี type กว้างกว่าที่ send() รับ แต่เป็น thread ของ adapter เดียวกัน
   const thread = event.thread as Parameters<typeof send>[1]["thread"];
-  sessions.set(event.thread.id, await send(text, { thread }));
+  await sendToAgent(text, thread, event.thread.id);
 });
 
 // ลูกค้ากด "ยืนยันการจอง" บนการ์ดสรุป: ส่งคำยืนยันพร้อมรายละเอียดเข้า agent
@@ -199,13 +226,13 @@ bot.onAction(CONFIRM_BOOKING_ACTION, async (event) => {
     `ยืนยันการจอง${names.service}${names.staff ? ` กับ${names.staff}` : ""} ` +
     `${formatThaiDate(slot.date, thaiWeekdayOf(slot.date))} (${slot.date}) เวลา ${slot.time} น.${staffTag(slot.staffId)}`;
   const thread = event.thread as Parameters<typeof send>[1]["thread"];
-  sessions.set(event.thread.id, await send(text, { thread }));
+  await sendToAgent(text, thread, event.thread.id);
 });
 
 bot.onAction(CHANGE_BOOKING_ACTION, async (event) => {
   if (!event.thread) return;
   const thread = event.thread as Parameters<typeof send>[1]["thread"];
-  sessions.set(event.thread.id, await send("ขอเปลี่ยนวันเวลานัดค่ะ", { thread }));
+  await sendToAgent("ขอเปลี่ยนวันเวลานัดค่ะ", thread, event.thread.id);
 });
 
 export default channel;

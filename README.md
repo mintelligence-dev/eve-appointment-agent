@@ -3,7 +3,7 @@
 > ผู้ช่วย AI รับนัดผ่าน LINE สำหรับธุรกิจที่รับนัด (คลินิก ร้านตัดผม สปา ฯลฯ) จองลง Google Calendar และตั้งค่าร้านได้จาก Google Sheet โดยไม่ต้องแก้โค้ด  
 > An AI booking assistant on LINE for appointment-based businesses (clinics, barbers, spas…). It books into Google Calendar, and each shop is configured from a Google Sheet with no code changes.
 
-[![eve](https://img.shields.io/badge/eve-0.66-000000)](https://eve.dev)
+[![eve](https://img.shields.io/badge/eve-1.4-000000)](https://eve.dev)
 [![Node](https://img.shields.io/badge/Node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![LINE](https://img.shields.io/badge/LINE-Messaging%20API-06c755?logo=line&logoColor=white)](https://developers.line.biz/en/docs/messaging-api/)
