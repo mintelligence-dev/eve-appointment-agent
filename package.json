@@ -24,7 +24,7 @@
     "chat": "^4.45.0",
     "chat-adapter-line": "^0.1.5",
     "eve": "1.4.0",
-    "zod": "4.5.4"
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "24.x",
