@@ -1,5 +1,10 @@
 import { createMemoryState } from "@chat-adapter/state-memory";
-import { createLineAdapter, linePostable, type LinePostableFlex } from "chat-adapter-line";
+import {
+  createLineAdapter,
+  lineFlex,
+  linePostable,
+  type LineFlexContainer,
+} from "@m-intelligence/chat-adapter-line";
 import { chatSdkChannel } from "eve/channels/chat-sdk";
 import { call } from "eve/events";
 import { sessions } from "eve/server";
@@ -29,7 +34,7 @@ import {
   type StaffPickerData,
 } from "../lib/staff-flex";
 
-// LINE channel ผ่าน Vercel Chat SDK + community adapter `chat-adapter-line`
+// LINE channel through Vercel Chat SDK and M Intelligence's adapter, @m-intelligence/chat-adapter-line
 //
 // credential อ่านจาก env (ใส่ใน .env.local) — ต้องมีทั้งสองค่า ไม่งั้น dev server จะเปิดไม่ขึ้น:
 //   LINE_CHANNEL_SECRET        ใช้ตรวจลายเซ็น webhook (x-line-signature)
@@ -40,8 +45,9 @@ import {
 // Webhook URL ที่ต้องตั้งใน LINE Developers Console:
 //   https://<โดเมน หรือ tunnel>/eve/v1/line
 //
-// adapter จัดการให้แล้ว: ตรวจลายเซ็น, ตอบด้วย Reply API ก่อน (ฟรี)
-// แล้ว fallback เป็น Push API (นับ quota) เมื่อ reply token ใช้ไม่ได้, Flex message และ postback
+// The adapter verifies signatures, drops redelivered events that already ran, answers with the free
+// Reply API while the event's reply token is valid (it keeps the token in state), then falls back to the
+// metered Push API, and turns postbacks back into bot.onAction(actionId) with event.value.
 type PendingCard =
   | { kind: "staff"; data: StaffPickerData }
   | { kind: "slots"; data: SlotPickerData }
@@ -67,7 +73,7 @@ function cardFromToolResult(result: { toolName?: string; output?: unknown }): Pe
   }
 }
 
-function buildCard(message: string, card: PendingCard) {
+async function buildCard(message: string, card: PendingCard) {
   switch (card.kind) {
     case "staff":
       return buildStaffPickerFlex(message, card.data);
@@ -118,10 +124,20 @@ export const { bot, channel, send } = chatSdkChannel({
 
       const card = ch.state.pendingCard as PendingCard | null | undefined;
       ch.state.pendingCard = null;
-      const flex = card ? buildCard(value, card) : null;
+      const flex = card ? await buildCard(value, card) : null;
       if (flex) {
-        await ch.thread.post(linePostable({ flex: flex as LinePostableFlex["flex"] }));
-        return;
+        let message;
+        try {
+          // lineFlex checks LINE's limits (alt text, bubble size, labels) before anything is sent.
+          message = lineFlex(flex.altText, flex.contents as LineFlexContainer);
+        } catch (err) {
+          // A card LINE would refuse must not cost the customer the answer: send it as text instead.
+          console.error(`[line] ${card?.kind} card failed validation, sending text`, err);
+        }
+        if (message) {
+          await ch.thread.post(linePostable(message, { fallbackText: value }));
+          return;
+        }
       }
       await ch.thread.post({ markdown: value });
     },

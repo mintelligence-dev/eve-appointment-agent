@@ -1,9 +1,8 @@
 // การ์ด Flex ให้ลูกค้าเลือกผู้ให้บริการ (หมอ/พนักงาน) จากผลของ tool list_staff
 // ปุ่มเป็น postback: กดแล้ว LINE ส่ง webhook กลับมา → line.ts → bot.onAction(SELECT_STAFF_ACTION)
 
-import { serializePostbackData } from "chat-adapter-line";
-
 import { ANY_STAFF } from "./config-schema";
+import { postbackData } from "./postback";
 
 export const SELECT_STAFF_ACTION = "select_staff";
 
@@ -28,8 +27,8 @@ export function decodeStaffValue(value: string | undefined): { serviceId: string
   return { serviceId, staffId };
 }
 
-export function buildStaffPickerFlex(message: string, data: StaffPickerData) {
-  const button = (label: string, staffId: string, displayText: string, style: "primary" | "secondary") => ({
+export async function buildStaffPickerFlex(message: string, data: StaffPickerData) {
+  const button = async (label: string, staffId: string, displayText: string, style: "primary" | "secondary") => ({
     type: "button",
     style,
     height: "sm",
@@ -39,10 +38,15 @@ export function buildStaffPickerFlex(message: string, data: StaffPickerData) {
       type: "postback",
       // LINE จำกัด label ปุ่มไม่เกิน 40 ตัวอักษร
       label: label.slice(0, 40),
-      data: serializePostbackData(SELECT_STAFF_ACTION, encodeStaffValue(data.serviceId, staffId)),
+      data: await postbackData(SELECT_STAFF_ACTION, encodeStaffValue(data.serviceId, staffId)),
       displayText,
     },
   });
+
+  const buttons = await Promise.all([
+    ...data.staff.map((s) => button(s.name, s.id, `ขอ${data.service}กับ${s.name}`, "primary")),
+    button("ใครก็ได้ที่ว่าง", ANY_STAFF, `ขอ${data.service} ใครก็ได้ที่ว่าง`, "secondary"),
+  ]);
 
   return {
     altText: message.slice(0, 400),
@@ -68,10 +72,7 @@ export function buildStaffPickerFlex(message: string, data: StaffPickerData) {
             type: "box",
             layout: "vertical",
             margin: "md",
-            contents: [
-              ...data.staff.map((s) => button(s.name, s.id, `ขอ${data.service}กับ${s.name}`, "primary")),
-              button("ใครก็ได้ที่ว่าง", ANY_STAFF, `ขอ${data.service} ใครก็ได้ที่ว่าง`, "secondary"),
-            ],
+            contents: buttons,
           },
         ],
       },
