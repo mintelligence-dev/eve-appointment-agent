@@ -2,7 +2,7 @@
 // ใช้ผลลัพธ์จาก tool get_available_slots โดยตรง (ไม่ให้โมเดลสร้าง JSON เอง)
 // ปุ่มเวลาแต่ละปุ่มเป็น postback: กดแล้ว LINE ส่ง webhook กลับมา → line.ts → bot.onAction
 
-import { serializePostbackData } from "chat-adapter-line";
+import { postbackData } from "./postback";
 
 export const SELECT_SLOT_ACTION = "select_slot";
 
@@ -69,12 +69,12 @@ export function hasSelectableSlots(data: SlotPickerData): boolean {
  * การ์ดเดียว (bubble): ข้อความของ agent อยู่บนสุด ตามด้วยปุ่มเวลาแยกตามวัน
  * รวมไว้ในการ์ดเดียวเพื่อส่งครั้งเดียวด้วย Reply API (ไม่เสีย quota ของ Push API)
  */
-export function buildSlotPickerFlex(message: string, data: SlotPickerData) {
+export async function buildSlotPickerFlex(message: string, data: SlotPickerData) {
   const days = data.days.filter((d) => d.times.length > 0);
   const shownDays = days.slice(0, MAX_DAYS);
   const truncated = days.length > MAX_DAYS || shownDays.some((d) => d.times.length > MAX_TIMES_PER_DAY);
 
-  const daySections = shownDays.flatMap((day) => {
+  const sections = await Promise.all(shownDays.map(async (day) => {
     const dateLabel = formatThaiDate(day.date, day.weekday);
     const times = day.times.slice(0, MAX_TIMES_PER_DAY);
     const rows = [];
@@ -86,17 +86,19 @@ export function buildSlotPickerFlex(message: string, data: SlotPickerData) {
         spacing: "sm",
         margin: "sm",
         contents: [
-          ...rowTimes.map((time) => ({
-            type: "button",
-            style: "secondary",
-            height: "sm",
-            action: {
-              type: "postback",
-              label: time,
-              data: serializePostbackData(SELECT_SLOT_ACTION, encodeSlotValue(data.serviceId, data.staffId, day.date, time)),
-              displayText: `ขอจอง${data.service}${data.staffName ? ` กับ${data.staffName}` : ""} ${dateLabel} เวลา ${time} น.`,
-            },
-          })),
+          ...(await Promise.all(
+            rowTimes.map(async (time) => ({
+              type: "button",
+              style: "secondary",
+              height: "sm",
+              action: {
+                type: "postback",
+                label: time,
+                data: await postbackData(SELECT_SLOT_ACTION, encodeSlotValue(data.serviceId, data.staffId, day.date, time)),
+                displayText: `ขอจอง${data.service}${data.staffName ? ` กับ${data.staffName}` : ""} ${dateLabel} เวลา ${time} น.`,
+              },
+            })),
+          )),
           // เติมช่องว่างให้ปุ่มแถวสุดท้ายกว้างเท่าแถวอื่น
           ...Array.from({ length: BUTTONS_PER_ROW - rowTimes.length }, () => ({ type: "filler" })),
         ],
@@ -106,7 +108,8 @@ export function buildSlotPickerFlex(message: string, data: SlotPickerData) {
       { type: "text", text: dateLabel, weight: "bold", size: "sm", color: ACCENT, margin: "lg" },
       ...rows,
     ];
-  });
+  }));
+  const daySections = sections.flat();
 
   return {
     altText: message.slice(0, 400),

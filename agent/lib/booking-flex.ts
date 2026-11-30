@@ -3,7 +3,7 @@
 //   - booked:  หลังจองสำเร็จ (จาก book_appointment) เป็นใบยืนยันนัดหมาย
 // ข้อความของ agent อยู่ในการ์ดด้วย เพื่อส่งครั้งเดียวด้วย Reply API (ไม่เสีย quota ของ Push)
 
-import { serializePostbackData } from "chat-adapter-line";
+import { postbackData } from "./postback";
 
 import type { BookingDetails } from "./booking";
 import { encodeSlotValue, formatThaiDate } from "./slot-flex";
@@ -52,8 +52,12 @@ function header(title: string, subtitle: string, color: string) {
 }
 
 /** การ์ดสรุปก่อนจอง พร้อมปุ่มยืนยัน */
-export function buildReviewFlex(message: string, d: BookingDetails) {
+export async function buildReviewFlex(message: string, d: BookingDetails) {
   const slot = encodeSlotValue(d.serviceId, d.staffId, d.date, d.time);
+  const [confirmData, changeData] = await Promise.all([
+    postbackData(CONFIRM_BOOKING_ACTION, slot),
+    postbackData(CHANGE_BOOKING_ACTION, slot),
+  ]);
   return {
     altText: message.slice(0, 400),
     contents: {
@@ -80,7 +84,7 @@ export function buildReviewFlex(message: string, d: BookingDetails) {
             action: {
               type: "postback",
               label: "ยืนยันการจอง",
-              data: serializePostbackData(CONFIRM_BOOKING_ACTION, slot),
+              data: confirmData,
               displayText: `ยืนยันการจอง${d.service}${d.staffName ? ` กับ${d.staffName}` : ""} ${formatThaiDate(d.date, d.weekday)} เวลา ${d.time} น.`,
             },
           },
@@ -90,7 +94,7 @@ export function buildReviewFlex(message: string, d: BookingDetails) {
             action: {
               type: "postback",
               label: "เปลี่ยนวันเวลา",
-              data: serializePostbackData(CHANGE_BOOKING_ACTION, slot),
+              data: changeData,
               displayText: "ขอเปลี่ยนวันเวลานัด",
             },
           },

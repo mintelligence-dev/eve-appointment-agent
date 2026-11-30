@@ -87,10 +87,9 @@ npm run dev                      # dev server ที่ http://127.0.0.1:2000
 ### ข้อจำกัดที่ควรรู้
 
 - **ใช้ข้อมูลสมมติเท่านั้น** ห้ามใส่ชื่อ เบอร์โทร หรือข้อมูลลูกค้าจริง เพราะข้อความวิ่งผ่าน provider ของโมเดล (PDPA)
-- **State ของ Chat SDK อยู่ใน memory** หายเมื่อ restart ถ้าจะใช้ production ต้องเปลี่ยนเป็น durable state (Redis/Upstash)
+- **State ของ Chat SDK อยู่ใน memory** หายเมื่อ restart ถ้าจะใช้ production ต้องเปลี่ยนเป็น durable state (Redis/Upstash) เพราะ LINE adapter เก็บ reply token และรายการ event ที่ทำแล้วไว้ใน state ถ้า instance ที่ตอบไม่เห็น reply token จะส่งด้วย Push API แทน (นับ quota)
 - **รับทีละ 1 คิวต่อ calendar** event ใดๆ ที่ไม่ได้ตั้งเป็น Free ถือว่าเวลานั้นไม่ว่าง
 - **ยกเลิก/เลื่อนนัดต้องแก้ใน calendar ของหมอ/พนักงาน** การแก้ใน calendar รวมไม่ sync กลับ
-- `chat-adapter-line` เป็น package ของชุมชน (v0.1.x)
 - ค่าใช้จ่ายโมเดลคิดตาม provider ที่ถูกเลือก
 
 ---
@@ -167,10 +166,9 @@ Every value is a secret. **Never commit them.** Where to find each value and how
 ### Known limitations
 
 - **Made-up data only.** Never enter real names, phone numbers or customer data: messages pass through the model provider (PDPA).
-- **Chat SDK state lives in memory** and is lost on restart. Production needs durable state (Redis/Upstash).
+- **Chat SDK state lives in memory** and is lost on restart. Production needs durable state (Redis/Upstash): the LINE adapter keeps reply tokens and handled event IDs there, and an instance that can't see the reply token sends with the metered Push API instead.
 - **One booking at a time per calendar.** Any event not marked Free blocks that time.
 - **Cancel or move a booking in the doctor/staff member's own calendar.** Edits in the combined calendar do not sync back.
-- `chat-adapter-line` is a community package (v0.1.x).
 - Model costs depend on the provider in use.
 
 ### Project layout
@@ -208,14 +206,14 @@ templates/
 
 ### Tech stack
 
-[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`chat-adapter-line`](https://github.com/PunGrumpy/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
+[eve](https://eve.dev) · TypeScript · Node 24 · [Vercel Chat SDK](https://eve.dev/docs/channels/chat-sdk) + [`@m-intelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line) · Google Calendar API · Google Sheets API · Vercel
 
 ### Learn more
 
 - [eve documentation](https://eve.dev/docs)
 - [eve Chat SDK channel](https://eve.dev/docs/channels/chat-sdk)
 - [LINE Messaging API](https://developers.line.biz/en/docs/messaging-api/)
-- [chat-adapter-line](https://github.com/PunGrumpy/chat-adapter-line)
+- [@m-intelligence/chat-adapter-line](https://github.com/mintelligence-dev/chat-adapter-line)
 
 ---
 
