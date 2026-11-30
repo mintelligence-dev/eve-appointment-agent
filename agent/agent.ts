@@ -57,6 +57,11 @@ function selectModel() {
 // ตอน runtime ด้วย บรรทัดที่คัดลอก key ด้านบนจึงทำงานบน server
 const gatewayId = modelId ?? "openai/gpt-5.6-luna";
 
+// Anyone who adds the LINE OA can talk to this agent, and booking needs only the tools in
+// agent/tools/. Turn off eve's optional default tools (bash, file tools, web_fetch, web_search,
+// agent) so customers can't steer the model into running commands or browsing the web.
+const defaultTools = false;
+
 export default provider === "gateway"
-  ? defineAgent({ model: defineDynamic(() => gatewayId) })
-  : defineAgent({ model: selectModel() });
+  ? defineAgent({ defaultTools, model: defineDynamic(() => gatewayId) })
+  : defineAgent({ defaultTools, model: selectModel() });
