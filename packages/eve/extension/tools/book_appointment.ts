@@ -1,9 +1,9 @@
 import { defineTool } from "eve/tools";
 
-import { createBooking, isCalendarAccessError } from "../lib/calendar";
-import { SLOT_TAKEN_MESSAGE, bookingDetails, bookingInputSchema, checkBooking, toolErrorResult } from "../lib/booking";
-import { ANY_STAFF, getConfig } from "../lib/config";
-import { copyToShopCalendar } from "../lib/staff";
+import { createBooking, isCalendarAccessError } from "../lib/core";
+import { SLOT_TAKEN_MESSAGE, bookingDetails, bookingInputSchema, checkBooking, toolErrorResult } from "../lib/core";
+import { ANY_STAFF, getConfig } from "../lib/core";
+import { copyToShopCalendar } from "../lib/core";
 
 export default defineTool({
   description:

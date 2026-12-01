@@ -1,8 +1,8 @@
 import { defineDynamic, defineInstructions } from "eve/instructions";
 
-import { getConfig, type BusinessConfig } from "../lib/config";
-import { getDayCalendar } from "../lib/holidays";
-import { THAI_WEEKDAYS, addDays, bookingWindow, dayStatus, thaiWeekdayOf, type DayCalendar } from "../lib/slots";
+import { getConfig, type BusinessConfig } from "../lib/core";
+import { getDayCalendar } from "../lib/core";
+import { THAI_WEEKDAYS, addDays, bookingWindow, dayStatus, thaiWeekdayOf, type DayCalendar } from "../lib/core";
 
 // ข้อมูลร้านจาก config (Google Sheet หรือค่าเริ่มต้น) ใส่ใน prompt ทุก turn
 // ทำให้ prompt กับกฎที่ tool ใช้คำนวณมาจากแหล่งเดียวกันเสมอ ไม่ต้องแก้ 2 ที่ให้ตรงกัน

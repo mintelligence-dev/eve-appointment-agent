@@ -5,7 +5,7 @@
 
 import { postbackData } from "./postback";
 
-import type { BookingDetails } from "./booking";
+import type { BookingDetails } from "./core";
 import { encodeSlotValue, formatThaiDate } from "./slot-flex";
 
 export const CONFIRM_BOOKING_ACTION = "confirm_booking";

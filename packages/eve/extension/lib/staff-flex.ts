@@ -1,7 +1,7 @@
 // การ์ด Flex ให้ลูกค้าเลือกผู้ให้บริการ (หมอ/พนักงาน) จากผลของ tool list_staff
 // ปุ่มเป็น postback: กดแล้ว LINE ส่ง webhook กลับมา → line.ts → bot.onAction(SELECT_STAFF_ACTION)
 
-import { ANY_STAFF } from "./config-schema";
+import { ANY_STAFF } from "./core";
 import { postbackData } from "./postback";
 
 export const SELECT_STAFF_ACTION = "select_staff";

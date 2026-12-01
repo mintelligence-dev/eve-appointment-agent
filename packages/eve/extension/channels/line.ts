@@ -7,17 +7,18 @@ import {
 } from "@m-intelligence/chat-adapter-line";
 import { chatSdkChannel } from "eve/channels/chat-sdk";
 import { call } from "eve/events";
+import { toolResultFrom } from "eve/tools";
 import { sessions } from "eve/server";
 import { SessionNotActiveError } from "eve/sessions";
 
-import type { BookingDetails } from "../lib/booking";
+import type { BookingDetails } from "../lib/core";
 import {
   CHANGE_BOOKING_ACTION,
   CONFIRM_BOOKING_ACTION,
   buildBookedFlex,
   buildReviewFlex,
 } from "../lib/booking-flex";
-import { ANY_STAFF, findService, findStaff, getConfig } from "../lib/config";
+import { ANY_STAFF, findService, findStaff, getConfig } from "../lib/core";
 import {
   SELECT_SLOT_ACTION,
   buildSlotPickerFlex,
@@ -26,13 +27,18 @@ import {
   hasSelectableSlots,
   type SlotPickerData,
 } from "../lib/slot-flex";
-import { thaiWeekdayOf } from "../lib/slots";
+import { thaiWeekdayOf } from "../lib/core";
 import {
   SELECT_STAFF_ACTION,
   buildStaffPickerFlex,
   decodeStaffValue,
   type StaffPickerData,
 } from "../lib/staff-flex";
+import extension from "../extension";
+import bookAppointment from "../tools/book_appointment";
+import getAvailableSlots from "../tools/get_available_slots";
+import listStaff from "../tools/list_staff";
+import reviewBooking from "../tools/review_booking";
 
 // LINE channel through Vercel Chat SDK and M Intelligence's adapter, @m-intelligence/chat-adapter-line
 //
@@ -54,23 +60,24 @@ type PendingCard =
   | { kind: "review"; data: BookingDetails }
   | { kind: "booked"; data: BookingDetails };
 
-/** เลือกการ์ดจากผลของ tool: แสดงเฉพาะเมื่อ tool ทำงานสำเร็จ (ok: true) */
-function cardFromToolResult(result: { toolName?: string; output?: unknown }): PendingCard | null {
-  const output = result.output as ({ ok?: boolean } & Record<string, unknown>) | undefined;
-  if (!output?.ok) return null;
-  switch (result.toolName) {
-    case "list_staff":
-      // แสดงปุ่มเลือกคนเฉพาะเมื่อ tool บอกว่าต้องให้ลูกค้าเลือก
-      return output.chooseStaff ? { kind: "staff", data: output as unknown as StaffPickerData } : null;
-    case "get_available_slots":
-      return Array.isArray(output.days) ? { kind: "slots", data: output as unknown as SlotPickerData } : null;
-    case "review_booking":
-      return { kind: "review", data: output as unknown as BookingDetails };
-    case "book_appointment":
-      return { kind: "booked", data: output as unknown as BookingDetails };
-    default:
-      return null;
+/**
+ * The card for a finished tool call, if it should show one. A mount prefixes the tool names
+ * (`appointment__list_staff`), so the call is matched by the tool definition, not by its name.
+ * Only a call that worked (`ok: true`) shows a card.
+ */
+function cardFromToolCall(observed: Parameters<typeof toolResultFrom>[0], output: unknown): PendingCard | null {
+  const result = output as ({ ok?: boolean } & Record<string, unknown>) | undefined;
+  if (!result?.ok) return null;
+  if (toolResultFrom(observed, listStaff)) {
+    // แสดงปุ่มเลือกคนเฉพาะเมื่อ tool บอกว่าต้องให้ลูกค้าเลือก
+    return result.chooseStaff ? { kind: "staff", data: result as unknown as StaffPickerData } : null;
   }
+  if (toolResultFrom(observed, getAvailableSlots)) {
+    return Array.isArray(result.days) ? { kind: "slots", data: result as unknown as SlotPickerData } : null;
+  }
+  if (toolResultFrom(observed, reviewBooking)) return { kind: "review", data: result as unknown as BookingDetails };
+  if (toolResultFrom(observed, bookAppointment)) return { kind: "booked", data: result as unknown as BookingDetails };
+  return null;
 }
 
 async function buildCard(message: string, card: PendingCard) {
@@ -86,8 +93,9 @@ async function buildCard(message: string, card: PendingCard) {
   }
 }
 
-export const { bot, channel, send } = chatSdkChannel({
-  userName: "ผู้ช่วยนัดหมาย",
+// Not exported: their inferred types name Chat SDK internals, which `eve extension build` cannot emit.
+const { bot, channel, send } = chatSdkChannel({
+  userName: extension.config.botName,
   adapters: {
     line: createLineAdapter(),
   },
@@ -104,13 +112,13 @@ export const { bot, channel, send } = chatSdkChannel({
     "call.settled"(event, ctx) {
       const { callId, outcome, output, outputRef } = event.data;
       if (outcome !== "completed") return;
-      const toolName = call(ctx.view, callId)?.name;
+      const observed = call(ctx.view, callId);
       if (output === undefined && outputRef) {
         // eve stores large outputs by reference, not inline, so no card can be built from them.
-        console.warn(`[line] ${toolName} output is too large to show as a card (${outputRef.size} bytes)`);
+        console.warn(`[line] ${observed?.name} output is too large to show as a card (${outputRef.size} bytes)`);
         return;
       }
-      const card = cardFromToolResult({ toolName, output });
+      const card = cardFromToolCall(observed, output);
       if (card) ctx.channel.state.pendingCard = card;
     },
 

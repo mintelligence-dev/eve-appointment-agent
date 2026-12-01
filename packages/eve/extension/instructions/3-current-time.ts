@@ -1,6 +1,6 @@
 import { defineDynamic, defineInstructions } from "eve/instructions";
 
-import { msToLocal, thaiWeekdayOf } from "../lib/slots";
+import { msToLocal, thaiWeekdayOf } from "../lib/core";
 
 // บอกวันและเวลาปัจจุบัน (เวลาไทย) ทุก turn
 // โมเดลไม่รู้วันที่ปัจจุบันเอง จึงต้องใช้ค่านี้แปลงคำอย่าง "พรุ่งนี้", "เสาร์นี้" เป็นวันที่จริง

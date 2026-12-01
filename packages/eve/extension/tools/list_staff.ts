@@ -1,8 +1,8 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
-import { toolErrorResult, unknownServiceResult } from "../lib/booking";
-import { ANY_STAFF, findService, getConfig, staffForService } from "../lib/config";
+import { toolErrorResult, unknownServiceResult } from "../lib/core";
+import { ANY_STAFF, findService, getConfig, staffForService } from "../lib/core";
 
 // รายชื่อผู้ให้บริการของบริการหนึ่ง ใน LINE ผลของ tool นี้แสดงเป็นการ์ดปุ่มเลือกคน (เมื่อ chooseStaff เป็น true)
 export default defineTool({

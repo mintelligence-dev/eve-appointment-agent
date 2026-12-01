@@ -1,9 +1,9 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
-import { toolErrorResult, unknownServiceResult } from "../lib/booking";
-import { ANY_STAFF, findService, getConfig } from "../lib/config";
-import { getDayCalendar } from "../lib/holidays";
+import { toolErrorResult, unknownServiceResult } from "../lib/core";
+import { ANY_STAFF, findService, getConfig } from "../lib/core";
+import { getDayCalendar } from "../lib/core";
 import {
   DATE_PATTERN,
   TIME_PATTERN,
@@ -12,8 +12,8 @@ import {
   dateRangeToMs,
   isValidDate,
   mergeSlotResults,
-} from "../lib/slots";
-import { pickProviders, readProvidersBusy } from "../lib/staff";
+} from "../lib/core";
+import { pickProviders, readProvidersBusy } from "../lib/core";
 
 export default defineTool({
   description:

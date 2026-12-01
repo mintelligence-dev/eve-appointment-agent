@@ -1,7 +1,7 @@
 import { defineTool } from "eve/tools";
 
-import { bookingDetails, bookingInputSchema, checkBooking, toolErrorResult } from "../lib/booking";
-import { getConfig } from "../lib/config";
+import { bookingDetails, bookingInputSchema, checkBooking, toolErrorResult } from "../lib/core";
+import { getConfig } from "../lib/core";
 
 // ตรวจรายละเอียดการจองก่อนให้ลูกค้ายืนยัน: ไม่เขียนอะไรลง calendar
 // ใน LINE ผลของ tool นี้จะแสดงเป็นการ์ดสรุปพร้อมปุ่ม "ยืนยันการจอง"
