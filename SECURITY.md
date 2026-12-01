@@ -5,7 +5,7 @@
 Please do not open a public issue for a security problem.
 
 Report it privately through GitHub: on the repository's **Security** tab choose **Report a vulnerability**
-([direct link](https://github.com/mintelligence-dev/eve-appointment-agent/security/advisories/new)).
+([direct link](https://github.com/mintelligence-dev/eve-appointment-extension/security/advisories/new)).
 Only the maintainers see the report. Include what is affected, how to reproduce it and what an attacker could do with it.
 Use made-up names and phone numbers: never paste a real customer's details into a report.
 
