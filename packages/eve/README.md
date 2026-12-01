@@ -1,5 +1,7 @@
 # @eve-appointment-extension/eve
 
+[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/eve)](https://www.npmjs.com/package/@eve-appointment-extension/eve)
+
 An [eve](https://eve.dev) extension that takes appointments on LINE for clinics, barbers, spas and other shops that work by booking. Customers pick a service, a doctor or staff member and a free time from Flex cards, check a summary, and confirm; the booking goes into Google Calendar. The shop's services, staff, opening hours and closures come from a Google Sheet, so a shop changes them without touching code. LINE runs through [`@m-intelligence/chat-adapter-line`](https://github.com/mintelligence-dev/chat-adapter-line).
 
 ```bash

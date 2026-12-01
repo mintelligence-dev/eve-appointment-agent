@@ -1,5 +1,7 @@
 # @eve-appointment-extension/core
 
+[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/core)](https://www.npmjs.com/package/@eve-appointment-extension/core)
+
 The booking rules of [`@eve-appointment-extension/eve`](https://www.npmjs.com/package/@eve-appointment-extension/eve) on their own, with no LINE or eve dependency.
 
 - **Free times:**

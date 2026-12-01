@@ -5,6 +5,7 @@
 ใช้ได้ 2 แบบ: deploy agent สำเร็จรูปใน repo นี้ด้วยปุ่มด้านล่าง หรือ[ใส่ extension](#ใช้กับ-eve-agent-ของคุณเอง)ลงใน eve agent ที่มีอยู่แล้ว
 
 [![CI](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-appointment-extension/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@eve-appointment-extension/eve?label=npm%20%40eve-appointment-extension%2Feve)](https://www.npmjs.com/package/@eve-appointment-extension/eve)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![eve](https://img.shields.io/badge/eve-1.5-black)](https://eve.dev)
 [![Node](https://img.shields.io/badge/Node-24.x-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org)
