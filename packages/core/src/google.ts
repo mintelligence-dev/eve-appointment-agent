@@ -1,11 +1,13 @@
 // Service Account ของ Google ที่ใช้ร่วมกันระหว่าง Calendar (จองคิว) และ Sheets (อ่านข้อมูลร้าน)
 //
-// env (เลือกอย่างใดอย่างหนึ่ง ถ้าตั้งทั้งคู่ใช้แบบแยกตัวแปร):
-//   GOOGLE_CLIENT_EMAIL + GOOGLE_PRIVATE_KEY = client_email และ private_key จากไฟล์ JSON key
-//   GOOGLE_SERVICE_ACCOUNT_KEY               = JSON ทั้งก้อนของ service account key (บรรทัดเดียว แบบเดิม)
+// settings.google (see settings.ts), one of:
+//   clientEmail + privateKey = client_email and private_key from the JSON key file
+//   serviceAccountKey        = the whole JSON key on one line (older form)
 // scope: calendar.events (อ่าน/สร้าง/แก้ event) + spreadsheets.readonly (อ่าน Sheet อย่างเดียว)
 
 import { auth } from "@googleapis/calendar";
+
+import { appointmentSettings } from "./settings.js";
 
 const SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
@@ -14,7 +16,7 @@ const SCOPES = [
 
 export class GoogleNotConfiguredError extends Error {
   constructor(missing: string[]) {
-    super(`ยังไม่ได้ตั้งค่า ${missing.join(", ")} ใน .env.local`);
+    super(`Google is not configured: set ${missing.join(", ")}`);
     this.name = "GoogleNotConfiguredError";
   }
 }
@@ -33,29 +35,30 @@ function normalizePrivateKey(raw: string): string {
 }
 
 function readCredentials(): { email: string; key: string } {
-  const email = process.env.GOOGLE_CLIENT_EMAIL?.trim();
-  const privateKey = process.env.GOOGLE_PRIVATE_KEY?.trim();
+  const google = appointmentSettings().google ?? {};
+  const email = google.clientEmail?.trim();
+  const privateKey = google.privateKey?.trim();
   if (email || privateKey) {
-    if (!email) throw new GoogleNotConfiguredError(["GOOGLE_CLIENT_EMAIL"]);
-    if (!privateKey) throw new GoogleNotConfiguredError(["GOOGLE_PRIVATE_KEY"]);
+    if (!email) throw new GoogleNotConfiguredError(["google.clientEmail"]);
+    if (!privateKey) throw new GoogleNotConfiguredError(["google.privateKey"]);
     const key = normalizePrivateKey(privateKey);
     if (!key.includes("PRIVATE KEY")) {
-      throw new Error("GOOGLE_PRIVATE_KEY ต้องเป็นค่า private_key ทั้งหมด ตั้งแต่ -----BEGIN PRIVATE KEY-----");
+      throw new Error("google.privateKey ต้องเป็นค่า private_key ทั้งหมด ตั้งแต่ -----BEGIN PRIVATE KEY-----");
     }
     return { email, key };
   }
 
-  const rawKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
-  if (!rawKey) throw new GoogleNotConfiguredError(["GOOGLE_CLIENT_EMAIL", "GOOGLE_PRIVATE_KEY"]);
+  const rawKey = google.serviceAccountKey?.trim();
+  if (!rawKey) throw new GoogleNotConfiguredError(["google.clientEmail", "google.privateKey"]);
 
   let json: { client_email?: string; private_key?: string };
   try {
     json = JSON.parse(rawKey);
   } catch {
-    throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY ไม่ใช่ JSON ที่ถูกต้อง");
+    throw new Error("google.serviceAccountKey ไม่ใช่ JSON ที่ถูกต้อง");
   }
   if (!json.client_email || !json.private_key) {
-    throw new Error("GOOGLE_SERVICE_ACCOUNT_KEY ไม่มี client_email หรือ private_key");
+    throw new Error("google.serviceAccountKey ไม่มี client_email หรือ private_key");
   }
   return { email: json.client_email, key: json.private_key };
 }

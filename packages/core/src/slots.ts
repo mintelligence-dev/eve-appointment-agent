@@ -2,7 +2,7 @@
 // ไฟล์นี้ไม่เรียก network เลย จึงทดสอบได้โดยไม่ต้องมี credential ของ Google
 // วันที่และเวลาทั้งหมดในไฟล์นี้เป็นเวลาไทย (Asia/Bangkok) ในรูปแบบ "YYYY-MM-DD" และ "HH:mm"
 
-import type { BookingRules, DateOverride } from "./config-schema";
+import type { BookingRules, DateOverride } from "./config-schema.js";
 
 /** Asia/Bangkok ไม่มี daylight saving ใช้ offset คงที่ได้ */
 export const UTC_OFFSET = "+07:00";

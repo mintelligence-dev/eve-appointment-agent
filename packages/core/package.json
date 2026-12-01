@@ -1,0 +1,55 @@
+{
+  "name": "@eve-appointment-extension/core",
+  "version": "0.1.0",
+  "description": "Appointment booking rules without a framework: free slots from Google Calendar, Thai public holidays, shop settings from a Google Sheet, staff calendars and booking checks.",
+  "keywords": [
+    "appointment",
+    "booking",
+    "google-calendar",
+    "google-sheets",
+    "thai"
+  ],
+  "license": "MIT",
+  "author": "M Intelligence",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mintelligence-dev/eve-appointment-extension.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@googleapis/calendar": "^20.2.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "typescript": "7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/mintelligence-dev/eve-appointment-extension#readme",
+  "bugs": {
+    "url": "https://github.com/mintelligence-dev/eve-appointment-extension/issues"
+  }
+}

@@ -2,9 +2,9 @@
 
 import { z } from "zod";
 
-import { CalendarNotConfiguredError, bookingEventId } from "./calendar";
-import { ANY_STAFF, ConfigUnavailableError, findService, type BusinessConfig, type Service } from "./config";
-import { getDayCalendar } from "./holidays";
+import { CalendarNotConfiguredError, bookingEventId } from "./calendar.js";
+import { ANY_STAFF, ConfigUnavailableError, findService, type BusinessConfig, type Service } from "./config.js";
+import { getDayCalendar } from "./holidays.js";
 import {
   DATE_PATTERN,
   TIME_PATTERN,
@@ -13,8 +13,8 @@ import {
   msToLocal,
   thaiWeekdayOf,
   validateBookingStart,
-} from "./slots";
-import { chooseProvider, pickProviders, readProvidersBusy, type Provider } from "./staff";
+} from "./slots.js";
+import { chooseProvider, pickProviders, readProvidersBusy, type Provider } from "./staff.js";
 
 export const bookingInputSchema = z.object({
   service: z.string().trim().min(1).describe("id ของบริการ จากรายการบริการในข้อมูลร้าน"),

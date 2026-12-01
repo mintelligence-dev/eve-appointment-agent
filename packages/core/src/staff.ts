@@ -1,7 +1,7 @@
 // เลือกผู้ให้บริการ (หมอ/พนักงาน) และ calendar ที่ใช้รับจอง
 //
 // "provider" = calendar ที่ใช้เช็คเวลาว่างและลงการจอง 1 อัน
-//   - ร้านไม่แยกผู้ให้บริการ (config.staff ว่าง): provider เดียวคือ calendar ของร้าน (GOOGLE_CALENDAR_ID)
+//   - ร้านไม่แยกผู้ให้บริการ (config.staff ว่าง): provider เดียวคือ calendar ของร้าน (settings.calendarId)
 //   - ร้านแยกผู้ให้บริการ: provider ละ 1 คน ใช้ calendar ของคนนั้น
 // tool จึงเขียน logic เดียวใช้ได้ทั้ง 2 แบบ
 
@@ -13,8 +13,8 @@ import {
   type BookingInput,
   type BusyResult,
   type OwnBooking,
-} from "./calendar";
-import { ANY_STAFF, staffForService, type BusinessConfig, type Service } from "./config";
+} from "./calendar.js";
+import { ANY_STAFF, staffForService, type BusinessConfig, type Service } from "./config.js";
 
 export interface Provider {
   /** id ของผู้ให้บริการ ("" = calendar ของร้าน ไม่แยกคน) */
@@ -89,7 +89,7 @@ export function chooseProvider(free: ProviderBusy[]): ProviderBusy {
 }
 
 /**
- * ร้านที่แยกผู้ให้บริการ: เขียนสำเนาลง calendar รวม (GOOGLE_CALENDAR_ID) ถ้าตั้งไว้
+ * ร้านที่แยกผู้ให้บริการ: เขียนสำเนาลง calendar รวม (settings.calendarId) ถ้าตั้งไว้
  * calendar ของคนเป็นตัวจริง ถ้าเขียนสำเนาไม่สำเร็จแค่ log ไม่ทำให้การจองล้ม
  */
 export async function copyToShopCalendar(provider: Provider, input: BookingInput): Promise<void> {

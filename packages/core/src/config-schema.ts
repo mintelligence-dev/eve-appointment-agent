@@ -51,7 +51,7 @@ export interface BusinessConfig {
   services: Service[];
   /**
    * ผู้ให้บริการที่ active (เฉพาะคนที่เปิดรับจอง)
-   * ว่าง = ร้านไม่แยกผู้ให้บริการ: รับจองลง GOOGLE_CALENDAR_ID ตัวเดียวแบบเดิม
+   * ว่าง = ร้านไม่แยกผู้ให้บริการ: รับจองลง settings.calendarId ตัวเดียวแบบเดิม
    */
   staff: Staff[];
   /** คำสั่งเพิ่มเติมสำหรับ agent เฉพาะธุรกิจ เช่น ข้อห้าม (ต่อท้าย instructions หลัก) */
@@ -78,7 +78,7 @@ export interface DateOverride {
 /** calendar วันหยุดนักขัตฤกษ์ไทยของ Google (ค่าเริ่มต้นของ settings.holiday_calendar) */
 export const DEFAULT_HOLIDAY_CALENDAR = "th.th#holiday@group.v.calendar.google.com";
 
-/** ใช้เมื่อยังไม่ได้ตั้ง CONFIG_SHEET_ID: ข้อมูลคลินิกสมมติของ PoC เดิม */
+/** ใช้เมื่อยังไม่ได้ตั้ง settings.configSheetId: ข้อมูลคลินิกสมมติของ PoC เดิม */
 export const DEFAULT_CONFIG: BusinessConfig = {
   businessName: "คลินิกทำหน้า",
   businessType: "คลินิกความงาม",

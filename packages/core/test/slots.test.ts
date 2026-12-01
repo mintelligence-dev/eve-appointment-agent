@@ -1,10 +1,10 @@
-// Unit tests for the free-slot maths in agent/lib/slots.ts. It makes no network calls,
+// Unit tests for the free-slot maths in packages/core/src/slots.ts. It makes no network calls,
 // so these run without Google or LINE credentials: `npm test`.
 
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 
-import type { BookingRules, DateOverride } from "../agent/lib/config-schema.ts";
+import type { BookingRules, DateOverride } from "../src/config-schema.js";
 import {
   computeAvailableSlots,
   dayStatus,
@@ -13,7 +13,7 @@ import {
   mergeSlotResults,
   validateBookingStart,
   type DayCalendar,
-} from "../agent/lib/slots.ts";
+} from "../src/slots.js";
 
 // Open 10:00–12:00, closed on Sundays, a slot every 30 minutes,
 // booking up to 14 days ahead and at least 60 minutes before the start.

@@ -1,8 +1,8 @@
 // โหลดข้อมูลร้าน (business config)
 //
-//   - ไม่ได้ตั้ง CONFIG_SHEET_ID หรือตั้งเป็น "demo" → ใช้ DEFAULT_CONFIG (คลินิกสมมติของ PoC)
+//   - ไม่ได้ตั้ง settings.configSheetId หรือตั้งเป็น "demo" → ใช้ DEFAULT_CONFIG (คลินิกสมมติของ PoC)
 //     ("demo" คือค่าเริ่มต้นในฟอร์มปุ่ม Deploy ของ Vercel ซึ่งทำช่องแบบไม่บังคับกรอกไม่ได้)
-//   - ตั้ง CONFIG_SHEET_ID        → อ่านจาก Google Sheet ผ่าน service account ตัวเดียวกับ Calendar
+//   - ตั้ง settings.configSheetId        → อ่านจาก Google Sheet ผ่าน service account ตัวเดียวกับ Calendar
 //                                   (ต้องแชร์ Sheet ให้ client_email ของ service account อย่างน้อยสิทธิ์ Viewer
 //                                    และเปิด Google Sheets API ใน Google Cloud project)
 //
@@ -11,13 +11,14 @@
 // ถ้ายังไม่เคยอ่านสำเร็จเลย จะ throw ConfigUnavailableError ให้ tool ตอบว่าระบบยังไม่พร้อม
 // (ไม่ fallback เป็นข้อมูลคลินิกสมมติ เพราะจะเสนอบริการที่ร้านจริงไม่มี)
 
-import { DEFAULT_CONFIG, SHEET_TABS, parseSheetConfig, type BusinessConfig } from "./config-schema";
-import { getServiceAccount } from "./google";
+import { DEFAULT_CONFIG, SHEET_TABS, parseSheetConfig, type BusinessConfig } from "./config-schema.js";
+import { getServiceAccount } from "./google.js";
+import { appointmentSettings } from "./settings.js";
 
-export * from "./config-schema";
+export * from "./config-schema.js";
 
 const CACHE_TTL_MS = 60_000;
-/** ค่าของ CONFIG_SHEET_ID ที่แปลว่ายังไม่ใช้ Sheet (ค่าเริ่มต้นในปุ่ม Deploy) */
+/** ค่าของ settings.configSheetId ที่แปลว่ายังไม่ใช้ Sheet (ค่าเริ่มต้นในปุ่ม Deploy) */
 const DEMO_SHEET_ID = "demo";
 
 export class ConfigUnavailableError extends Error {
@@ -76,7 +77,7 @@ async function fetchSheetConfig(sheetId: string): Promise<BusinessConfig> {
 }
 
 export async function getConfig(): Promise<BusinessConfig> {
-  const sheetId = process.env.CONFIG_SHEET_ID?.trim();
+  const sheetId = appointmentSettings().configSheetId?.trim();
   if (!sheetId || sheetId.toLowerCase() === DEMO_SHEET_ID) return DEFAULT_CONFIG;
 
   if (lastGood && Date.now() - lastGood.loadedAt < CACHE_TTL_MS) return lastGood.config;

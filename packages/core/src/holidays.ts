@@ -4,9 +4,9 @@
 // ถ้าดึงไม่ได้ (API ล่ม / ไม่มีสิทธิ์) จะรับจองต่อโดยไม่ปิดตามวันหยุด และเขียน log
 // (ใช้ค่าที่ดึงสำเร็จล่าสุดถ้ามี) ข้อยกเว้นจากแท็บ closures และวันปิดประจำสัปดาห์ยังมีผลตามปกติ
 
-import { listHolidayDates } from "./calendar";
-import type { BusinessConfig } from "./config-schema";
-import { addDays, msToLocal, type DayCalendar } from "./slots";
+import { listHolidayDates } from "./calendar.js";
+import type { BusinessConfig } from "./config-schema.js";
+import { addDays, msToLocal, type DayCalendar } from "./slots.js";
 
 const HOLIDAY_TTL_MS = 6 * 60 * 60_000;
 /** ดึงไม่สำเร็จ: รอเท่านี้ก่อนลองใหม่ จะได้ไม่ยิง API ทุกข้อความระหว่างที่มีปัญหา */
