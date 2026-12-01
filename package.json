@@ -1,36 +1,42 @@
 {
-  "name": "clinic-appointment",
+  "name": "eve-appointment-extension",
   "version": "0.0.0",
   "private": true,
+  "description": "Workspace for @eve-appointment-extension/core, @eve-appointment-extension/eve and the agent that the Deploy button installs.",
+  "license": "MIT",
   "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/eve"
+  ],
   "imports": {
     "#*": "./agent/*",
     "#evals/*": "./evals/*"
   },
   "scripts": {
-    "build": "eve build",
+    "build:core": "npm run build -w @eve-appointment-extension/core",
+    "build:eve": "npm run build:core && npm run build -w @eve-appointment-extension/eve",
+    "build": "npm run build:core && eve build",
     "deploy": "eve deploy",
-    "dev": "eve dev",
+    "dev": "npm run build:core && eve dev",
     "eval": "eve eval",
     "start": "eve start",
-    "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc"
+    "test": "vitest run",
+    "typecheck": "npm run build:eve && npm run typecheck -w @eve-appointment-extension/core && npm run typecheck -w @eve-appointment-extension/eve && tsc"
   },
   "dependencies": {
-    "@chat-adapter/state-memory": "^4.45.0",
-    "@googleapis/calendar": "^20.2.0",
+    "@eve-appointment-extension/eve": "0.1.0",
     "@m-intelligence/chat-adapter-line": "^0.3.0",
     "@vercel/connect": "2.9.6",
     "ai": "^7.0.185",
     "chat": "^4.45.0",
-    "eve": "1.5.0",
-    "zod": "4.6.7"
+    "eve": "1.5.0"
   },
   "devDependencies": {
     "@types/node": "24.x",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
   },
-  "license": "MIT",
   "engines": {
     "node": "24.x"
   }

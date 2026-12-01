@@ -1,0 +1,74 @@
+{
+  "name": "@eve-appointment-extension/eve",
+  "version": "0.1.0",
+  "description": "eve extension: a LINE booking assistant for shops that take appointments. It offers free times from Google Calendar with Flex cards, confirms before booking, and reads the shop's services, staff and opening hours from a Google Sheet.",
+  "keywords": [
+    "line",
+    "line-bot",
+    "appointment",
+    "booking",
+    "google-calendar",
+    "eve",
+    "agent",
+    "thai"
+  ],
+  "license": "MIT",
+  "author": "M Intelligence",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mintelligence-dev/eve-appointment-extension.git",
+    "directory": "packages/eve"
+  },
+  "type": "module",
+  "eve": {
+    "extension": {
+      "source": "./extension",
+      "dist": "./dist/extension"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "default": "./dist/tools/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "eve extension build",
+    "typecheck": "tsc",
+    "prepublishOnly": "eve extension build"
+  },
+  "dependencies": {
+    "@chat-adapter/state-memory": "^4.45.0",
+    "@eve-appointment-extension/core": "0.1.0",
+    "@m-intelligence/chat-adapter-line": "^0.3.0",
+    "chat": "^4.45.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.x",
+    "eve": "1.5.0",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "eve": "*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/mintelligence-dev/eve-appointment-extension#readme",
+  "bugs": {
+    "url": "https://github.com/mintelligence-dev/eve-appointment-extension/issues"
+  }
+}

@@ -36,7 +36,7 @@ LINE_CHANNEL_ACCESS_TOKEN=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 | `LINE_CHANNEL_SECRET` | Checking that a webhook really comes from LINE | LINE Developers Console → channel → **Basic settings** → Channel secret |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Sending replies to customers | LINE Developers Console → channel → **Messaging API** → Channel access token (long-lived) → **Issue** |
 
-> ⚠️ **Both values are always required**, even when you only test in the terminal without LINE. `agent/channels/line.ts` creates the LINE adapter when it loads, so without them the dev server will not start (eve compiles channels statically, so a channel cannot be turned off conditionally).
+> ⚠️ **Both values are always required**, even when you only test in the terminal without LINE. `packages/eve/extension/channels/line.ts` creates the LINE adapter when it loads, so without them the dev server will not start (eve compiles channels statically, so a channel cannot be turned off conditionally).
 
 For `GOOGLE_CLIENT_EMAIL`, `GOOGLE_PRIVATE_KEY` and `GOOGLE_CALENDAR_ID`, see [Google Calendar setup](google-calendar.md).
 
